@@ -4,14 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gym Tracker</title>
+<!-- 自定义图标配置 -->
+<link rel="icon" type="image/jpeg" href="https://www.batnon.com/wp-content/uploads/2026/07/3.jpg">
+<link rel="apple-touch-icon" href="https://www.batnon.com/wp-content/uploads/2026/07/3.jpg">
+<meta name="theme-color" content="#2563eb">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui, -apple-system, sans-serif}
 body{padding:16px;max-width:600px;margin:0 auto;background:#f7f8fa}
-h2{text-align:center;margin:16px 0;}
+h2{text-align:center;margin:16px 0;font-size:32px;}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin:12px 0}
 
 /* 输入控件样式 */
-input, textarea{width:100%;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #d1d5db;}
+input, textarea{width:100%;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #d1d5db;outline:none;}
 textarea{min-height:120px;resize:vertical;}
 
 /* 按钮统一宽度，居中摆放 */
@@ -26,11 +30,9 @@ button{
   color:white;
   font-weight:500;
 }
-
 .btn-primary{
   background:#2563eb;
 }
-
 .btn-toggle{
   background:#64748b;
 }
@@ -39,10 +41,10 @@ button{
 .calendar-wrapper{margin:10px 0;}
 .calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
 .calendar-days-header{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
-.calendar-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
-.calendar-day{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #ddd;cursor:pointer;}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.calendar-day{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #ddd;cursor:pointer;background:#fff;}
 .calendar-day.selected{background:#2563eb;color:white;border-color:#2563eb;}
-.calendar-day.other-month{color:#ccc;}
+.calendar-day.other-month{color:#aaa;}
 
 .record-item{border-bottom:1px solid #eee;padding:10px 0;}
 #list{
@@ -56,14 +58,14 @@ button{
 <div class="card">
   <div class="calendar-wrapper">
     <div class="calendar-header">
-      <button type="button" id="prevMonth" style="width:auto;padding:6px 12px;margin:0;">◀</button>
+      <button type="button" id="prevMonth" style="width:auto;padding:6px 12px;margin:0;background:#fff;color:#000;">◀</button>
       <span id="calendarTitle"></span>
-      <button type="button" id="nextMonth" style="width:auto;padding:6px 12px;margin:0;">▶</button>
+      <button type="button" id="nextMonth" style="width:auto;padding:6px 12px;margin:0;background:#fff;color:#000;">▶</button>
     </div>
     <div class="calendar-days-header">
       <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
     </div>
-    <div class="calendar-days" id="calendarGrid"></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
   </div>
 
   <input type="time" id="inputTime" placeholder="Time">
@@ -88,34 +90,37 @@ window.onload = function(){
   renderCalendar();
 }
 
-// 日历渲染
+// 渲染日历
 function renderCalendar(){
   const year = currentCalendarDate.getFullYear();
   const month = currentCalendarDate.getMonth();
   document.getElementById("calendarTitle").textContent = `${year} - ${month+1}`;
-  
+
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month+1, 0);
+  const prevLastDay = new Date(year, month, 0).getDate();
+
   const grid = document.getElementById("calendarGrid");
   grid.innerHTML = "";
 
   // 填充上月末尾日期
   const firstWeekDay = firstDay.getDay();
-  const prevMonthLast = new Date(year, month, 0).getDate();
   for(let i = firstWeekDay - 1; i >= 0; i--){
     const d = document.createElement("div");
     d.className = "calendar-day other-month";
-    d.innerText = prevMonthLast - i;
+    d.innerText = prevLastDay - i;
     grid.appendChild(d);
   }
 
-  // 当前月日期
-  for(let day=1; day <= lastDay.getDate(); day++){
+  // 当月日期
+  for(let day = 1; day <= lastDay.getDate(); day++){
     const d = document.createElement("div");
     d.className = "calendar-day";
     d.innerText = day;
     const dateString = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-    if(dateString === selectedDateStr) d.classList.add("selected");
+    if(dateString === selectedDateStr){
+      d.classList.add("selected");
+    }
     d.onclick = ()=>{
       selectedDateStr = dateString;
       renderCalendar();
@@ -123,13 +128,13 @@ function renderCalendar(){
     grid.appendChild(d);
   }
 
-  // 下月开头日期
-  const totalRendered = firstWeekDay + lastDay.getDate();
-  const nextCount = totalRendered <= 35 ? 35 - totalRendered : 42 - totalRendered;
-  for(let i=1; i<=nextCount; i++){
+  // 填充下月开头日期，补满6行42格
+  const totalRendered = grid.children.length;
+  let nextDay = 1;
+  while(grid.children.length < 42){
     const d = document.createElement("div");
     d.className = "calendar-day other-month";
-    d.innerText = i;
+    d.innerText = nextDay++;
     grid.appendChild(d);
   }
 }
@@ -165,14 +170,13 @@ async function toggleHistory(){
   listDom.style.display = "block";
 }
 
-// GET 加载记录（倒序展示，最新在顶部）
+// 读取历史记录
 async function loadRecords(){
   try{
     const res = await fetch(API_URL);
     const data = await res.json();
     const listDom = document.getElementById("list");
     listDom.innerHTML = "";
-    // 反转数组，最新记录靠前
     data.rows.reverse().forEach(item=>{
       listDom.innerHTML += `
       <div class="record-item card">
@@ -185,39 +189,35 @@ async function loadRecords(){
   }
 }
 
-// POST 提交记录
+// 提交训练记录
 async function submitRecord(){
   if(!selectedDateStr){
     alert("Please select date on calendar!");
     return;
   }
-  const time = document.getElementById("inputTime").value;
-  const note = document.getElementById("inputNote").value;
-  if(!time){
+  const timeVal = document.getElementById("inputTime").value;
+  const noteVal = document.getElementById("inputNote").value;
+  if(!timeVal){
     alert("Please fill time");
     return;
   }
 
-  const now = new Date();
   const payload = {
     id: Date.now().toString(),
     date: selectedDateStr,
-    time: time,
-    timestamp: now.getTime(),
-    year: now.getFullYear(),
-    month: now.getMonth()+1,
-    day: now.getDate(),
-    note: note
+    time: timeVal,
+    timestamp: new Date().getTime(),
+    note: noteVal
   };
 
-  const form = new FormData();
-  form.append("data", JSON.stringify(payload));
+  const formData = new FormData();
+  formData.append("data", JSON.stringify(payload));
   try{
-    await fetch(API_URL, {method:"POST", body:form});
+    await fetch(API_URL, {method:"POST", body:formData});
     alert("Saved successfully!");
     document.getElementById("inputNote").value = "";
     document.getElementById("inputTime").value = "";
-    historyLoaded = false; // 新增数据后，下次点开重新刷新列表
+    historyLoaded = false;
   }catch(err){
     alert("Save failed: "+err.message);
   }
