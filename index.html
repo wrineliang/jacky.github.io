@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gym Tracker</title>
-<!-- 自定义图标 -->
 <link rel="icon" type="image/jpeg" href="https://www.batnon.com/wp-content/uploads/2026/07/3.jpg">
 <link rel="apple-touch-icon" href="https://www.batnon.com/wp-content/uploads/2026/07/3.jpg">
 <meta name="theme-color" content="#2563eb">
@@ -13,12 +12,8 @@
 body{padding:16px;max-width:600px;margin:0 auto;background:#f7f8fa}
 h2{text-align:center;margin:16px 0;font-size:32px;}
 .card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin:12px 0}
-
-/* 输入控件样式 */
 input, textarea{width:100%;padding:12px;margin:8px 0;font-size:16px;border-radius:10px;border:1px solid #d1d5db;outline:none;}
 textarea{min-height:120px;resize:vertical;}
-
-/* 按钮统一宽度，居中摆放 */
 button{
   width:70%;
   display:block;
@@ -30,14 +25,8 @@ button{
   color:white;
   font-weight:500;
 }
-.btn-primary{
-  background:#2563eb;
-}
-.btn-toggle{
-  background:#64748b;
-}
-
-/* 日历样式 */
+.btn-primary{background:#2563eb;}
+.btn-toggle{background:#64748b;}
 .calendar-wrapper{margin:10px 0;}
 .calendar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
 .calendar-days-header{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
@@ -45,16 +34,12 @@ button{
 .calendar-day{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #ddd;cursor:pointer;background:#fff;}
 .calendar-day.selected{background:#2563eb;color:white;border-color:#2563eb;}
 .calendar-day.other-month{color:#aaa;}
-
 .record-item{border-bottom:1px solid #eee;padding:10px 0;}
-#list{
-  display:none;
-}
+#list{display:none;}
 </style>
 </head>
 <body>
 <h2>🏋️ Gym Tracker</h2>
-
 <div class="card">
   <div class="calendar-wrapper">
     <div class="calendar-header">
@@ -67,18 +52,14 @@ button{
     </div>
     <div class="calendar-grid" id="calendarGrid"></div>
   </div>
-
   <input type="time" id="inputTime" placeholder="Time">
   <textarea id="inputNote" placeholder="Training notes"></textarea>
 </div>
-
 <button class="btn-primary" onclick="submitRecord()">Save</button>
 <button class="btn-toggle" onclick="toggleHistory()">History Records</button>
 <div id="list"></div>
-
 <script>
-// 【已替换为你最新部署的WebApp链接】
-const API_URL = "https://script.google.com/macros/s/AKfycbw4F1q7wz0MYA9QtU7Y9aPsBMBMEyFz4P5oaRPxyBZU2zl8PUSeZDXNcmLUt50KJU9zyw/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzGAyr5f2tI-Xkp8eDuJ6V3WUH_nImA4j65uvhew0-4yJ5rsjAeL_UEvx1huFLYErLiPA/exec";
 
 let selectedDateStr = "";
 let currentCalendarDate = new Date();
@@ -90,19 +71,15 @@ window.onload = function(){
   renderCalendar();
 }
 
-// 渲染日历
 function renderCalendar(){
   const year = currentCalendarDate.getFullYear();
   const month = currentCalendarDate.getMonth();
   document.getElementById("calendarTitle").textContent = `${year} - ${month+1}`;
-
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month+1, 0);
   const prevLastDay = new Date(year, month, 0).getDate();
-
   const grid = document.getElementById("calendarGrid");
   grid.innerHTML = "";
-
   const firstWeekDay = firstDay.getDay();
   for(let i = firstWeekDay - 1; i >= 0; i--){
     const d = document.createElement("div");
@@ -110,39 +87,28 @@ function renderCalendar(){
     d.innerText = prevLastDay - i;
     grid.appendChild(d);
   }
-
   for(let day = 1; day <= lastDay.getDate(); day++){
     const d = document.createElement("div");
     d.className = "calendar-day";
     d.innerText = day;
     const dateString = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-    if(dateString === selectedDateStr){
-      d.classList.add("selected");
-    }
-    d.onclick = ()=>{
-      selectedDateStr = dateString;
-      renderCalendar();
-    }
+    if(dateString === selectedDateStr) d.classList.add("selected");
+    d.onclick = ()=>{selectedDateStr = dateString;renderCalendar();}
     grid.appendChild(d);
   }
-
   while(grid.children.length < 42){
     const d = document.createElement("div");
     d.className = "calendar-day other-month";
-    d.innerText = grid.children.length - (firstWeekDay) + 1;
+    d.innerText = grid.children.length - firstWeekDay + 1;
     grid.appendChild(d);
   }
 }
-
 document.getElementById("prevMonth").onclick = ()=>{
-  currentCalendarDate.setMonth(currentCalendarDate.getMonth()-1);
-  renderCalendar();
+  currentCalendarDate.setMonth(currentCalendarDate.getMonth()-1);renderCalendar();
 }
 document.getElementById("nextMonth").onclick = ()=>{
-  currentCalendarDate.setMonth(currentCalendarDate.getMonth()+1);
-  renderCalendar();
+  currentCalendarDate.setMonth(currentCalendarDate.getMonth()+1);renderCalendar();
 }
-
 function formatYMD(dateObj){
   const y = dateObj.getFullYear();
   const m = String(dateObj.getMonth()+1).padStart(2,"0");
@@ -163,7 +129,6 @@ async function toggleHistory(){
   listDom.style.display = "block";
 }
 
-// 读取历史记录
 async function loadRecords(){
   try{
     const res = await fetch(API_URL);
@@ -182,7 +147,6 @@ async function loadRecords(){
   }
 }
 
-// 提交训练记录（规避跨域方案）
 async function submitRecord(){
   if(!selectedDateStr){
     alert("Please select date on calendar!");
@@ -194,7 +158,6 @@ async function submitRecord(){
     alert("Please fill time");
     return;
   }
-
   const payload = {
     id: Date.now().toString(),
     date: selectedDateStr,
@@ -204,15 +167,19 @@ async function submitRecord(){
   };
   const params = new URLSearchParams();
   params.append("data", JSON.stringify(payload));
-
   try{
-    await fetch(`${API_URL}?${params.toString()}`,{mode:"no-cors"});
-    alert("Saved successfully!");
-    document.getElementById("inputNote").value = "";
-    document.getElementById("inputTime").value = "";
-    historyLoaded = false;
+    const res = await fetch(`${API_URL}?${params.toString()}`);
+    const ret = await res.json();
+    if(ret.result === "success"){
+      alert("Saved successfully!");
+      document.getElementById("inputNote").value = "";
+      document.getElementById("inputTime").value = "";
+      historyLoaded = false;
+    }else{
+      alert("Save failed");
+    }
   }catch(err){
-    alert("Save failed: "+err.message);
+    alert("Request error: "+err.message);
   }
 }
 </script>
