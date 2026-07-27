@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gym Tracker</title>
-<!-- 自定义图标配置 -->
+<!-- 自定义图标 -->
 <link rel="icon" type="image/jpeg" href="https://www.batnon.com/wp-content/uploads/2026/07/3.jpg">
 <link rel="apple-touch-icon" href="https://www.batnon.com/wp-content/uploads/2026/07/3.jpg">
 <meta name="theme-color" content="#2563eb">
@@ -77,8 +77,8 @@ button{
 <div id="list"></div>
 
 <script>
-// 已填入你的完整Web App接口地址
-const API_URL = "https://script.google.com/macros/s/AKfycbwi6bYB0vPzEb71dMVZ9so6PHOOjSnBqMRjdYP_8--uy_ejj1RuLKAHx6lO9VIOloBdSA/exec";
+// 【已替换为你最新部署的WebApp链接】
+const API_URL = "https://script.google.com/macros/s/AKfycbw4F1q7wz0MYA9QtU7Y9aPsBMBMEyFz4P5oaRPxyBZU2zl8PUSeZDXNcmLUt50KJU9zyw/exec";
 
 let selectedDateStr = "";
 let currentCalendarDate = new Date();
@@ -103,7 +103,6 @@ function renderCalendar(){
   const grid = document.getElementById("calendarGrid");
   grid.innerHTML = "";
 
-  // 填充上月末尾日期
   const firstWeekDay = firstDay.getDay();
   for(let i = firstWeekDay - 1; i >= 0; i--){
     const d = document.createElement("div");
@@ -112,7 +111,6 @@ function renderCalendar(){
     grid.appendChild(d);
   }
 
-  // 当月日期
   for(let day = 1; day <= lastDay.getDate(); day++){
     const d = document.createElement("div");
     d.className = "calendar-day";
@@ -128,13 +126,10 @@ function renderCalendar(){
     grid.appendChild(d);
   }
 
-  // 填充下月开头日期，补满6行42格
-  const totalRendered = grid.children.length;
-  let nextDay = 1;
   while(grid.children.length < 42){
     const d = document.createElement("div");
     d.className = "calendar-day other-month";
-    d.innerText = nextDay++;
+    d.innerText = grid.children.length - (firstWeekDay) + 1;
     grid.appendChild(d);
   }
 }
@@ -148,7 +143,6 @@ document.getElementById("nextMonth").onclick = ()=>{
   renderCalendar();
 }
 
-// 日期格式化 YYYY-MM-DD
 function formatYMD(dateObj){
   const y = dateObj.getFullYear();
   const m = String(dateObj.getMonth()+1).padStart(2,"0");
@@ -156,7 +150,6 @@ function formatYMD(dateObj){
   return `${y}-${m}-${d}`;
 }
 
-// 切换历史记录显示/隐藏
 async function toggleHistory(){
   const listDom = document.getElementById("list");
   if(listDom.style.display === "block"){
@@ -189,7 +182,7 @@ async function loadRecords(){
   }
 }
 
-// 提交训练记录
+// 提交训练记录（规避跨域方案）
 async function submitRecord(){
   if(!selectedDateStr){
     alert("Please select date on calendar!");
@@ -209,11 +202,11 @@ async function submitRecord(){
     timestamp: new Date().getTime(),
     note: noteVal
   };
+  const params = new URLSearchParams();
+  params.append("data", JSON.stringify(payload));
 
-  const formData = new FormData();
-  formData.append("data", JSON.stringify(payload));
   try{
-    await fetch(API_URL, {method:"POST", body:formData});
+    await fetch(`${API_URL}?${params.toString()}`,{mode:"no-cors"});
     alert("Saved successfully!");
     document.getElementById("inputNote").value = "";
     document.getElementById("inputTime").value = "";
